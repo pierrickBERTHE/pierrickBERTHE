@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="160"
+    viewBox="0 0 520 160" role="img" aria-labelledby="title">
+    <title id="title">pierrickBERTHE — 10 dépôts publics,
+        0 étoiles reçues, 1 abonnés</title>
+    <rect width="520" height="160" rx="14" fill="#f6f8fa"/>
+    <g font-family="monospace" font-size="16" fill="#1f2328">
+        <text x="24" y="34" fill="#116329">$ github-stats pierrickBERTHE</text>
+        <text x="24" y="70">Dépôts publics   10</text>
+        <text x="24" y="100">Étoiles reçues   0</text>
+        <text x="24" y="130">Abonnés          1</text>
+    </g>
+</svg>
