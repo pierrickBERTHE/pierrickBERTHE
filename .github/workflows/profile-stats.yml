@@ -28,6 +28,7 @@ jobs:
           PROFILE_CULTURE: ${{ vars.PROFILE_CULTURE }}
           PROFILE_LINKEDIN: ${{ vars.PROFILE_LINKEDIN }}
           PROFILE_EMAIL: ${{ vars.PROFILE_EMAIL }}
+          PROFILE_PRIVATE_REPOS_TOKEN: ${{ secrets.PROFILE_PRIVATE_REPOS_TOKEN }}
           TZ: Europe/Paris
         run: python3 generate_stats.py
 

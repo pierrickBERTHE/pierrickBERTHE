@@ -2,9 +2,10 @@
 
 import json
 import os
+from calendar import monthrange
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, timedelta
 from textwrap import wrap
 from html import escape
 from pathlib import Path
@@ -14,21 +15,35 @@ from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
 
 LOGIN = os.environ.get("PROFILE_LOGIN") or "pierrickBERTHE"
-PROJECT = "life-dashboard"
 OUT = Path(__file__).resolve().parent
 HEADERS = {"Accept": "application/vnd.github+json", "User-Agent": "profile-stats"}
 if token := os.environ.get("GH_TOKEN"):
     HEADERS["Authorization"] = f"Bearer {token}"
 
-MONOGRAM = (
-    "#######     ####### ",
-    "##    ##    ##    ##",
-    "##    ##    ##    ##",
-    "#######     ####### ",
-    "##          ##    ##",
-    "##          ##    ##",
-    "##          ####### ",
+# Portrait ASCII réalisé à partir de la photo de profil GitHub.
+PORTRAIT = (
+    "         .:r5MM#B9SA.",
+    "        ih9@@@@@@@&&&Mr",
+    "       G@@&BSGAhMSB&@@&H,",
+    "      r@SAs;,.. .:isAM&@B:",
+    "      #&A;:,.   .,:;r5#@@#",
+    "      9&A;,,.  ,iriir2B&@@i",
+    "      9@33MH3i,AhM3332S@@@A",
+    "      M&2533Ai.sss35Xs2@@@i",
+    "      ,M;,,,:::i:,,,,;r9S3",
+    "       A:. .:,:i;.  ,;X9hA",
+    "       ::,,:rXX2s:,,,;rsXi",
+    "        :::iririrr;::;is:",
+    "        .;:isi;;ss;:;ir2",
+    "         :;;:isr;;;irsX",
+    "           ri:::isXXXXX,",
+    "           :sXAA22Xsrr,.",
+    "            iiiiiiii;..",
+    "           ,;;;;;;::,.",
+    "          ..s;;;;:,,.",
+    "           .:Aii;,,",
 )
+
 
 PALETTES = {
     "dark": ("#101720", "#192430", "#314251", "#f0f5f9", "#a9bed1", "#66e4ce", "#ffd58a", "#ff9c9b"),
@@ -36,12 +51,27 @@ PALETTES = {
 }
 
 
-def api(path):
-    request = Request(f"https://api.github.com/{path}", headers=HEADERS)
+def api(path, headers=HEADERS):
+    request = Request(f"https://api.github.com/{path}", headers=headers)
     with urlopen(request, timeout=20) as response:
         if response.status in (202, 204):
             return response.status, None
         return response.status, json.load(response)
+
+
+def private_repo_count(login):
+    token = os.environ.get("PROFILE_PRIVATE_REPOS_TOKEN", "").strip()
+    if not token:
+        return 12  # Last confirmed count from the authenticated GitHub account.
+
+    headers = {**HEADERS, "Authorization": f"Bearer {token}"}
+    _, account = api("user", headers=headers)
+    if account["login"].casefold() != login.casefold():
+        raise SystemExit("PROFILE_PRIVATE_REPOS_TOKEN must belong to the profile owner.")
+    count = account.get("owned_private_repos")
+    if not isinstance(count, int):
+        raise SystemExit("PROFILE_PRIVATE_REPOS_TOKEN needs the read:user scope.")
+    return count
 
 
 def public_repos(user_path):
@@ -89,9 +119,20 @@ def number(value):
 
 
 def uptime(birth_date, today):
-    return today.year - birth_date.year - (
-        (today.month, today.day) < (birth_date.month, birth_date.day)
-    )
+    month_end = monthrange(today.year, today.month)[1]
+    period = today
+    if today.day < min(birth_date.day, month_end):
+        period = today.replace(day=1) - timedelta(days=1)
+
+    months_elapsed = (period.year - birth_date.year) * 12 + period.month - birth_date.month
+    years, months = divmod(months_elapsed, 12)
+    last_month_end = monthrange(period.year, period.month)[1]
+    anchor = period.replace(day=min(birth_date.day, last_month_end))
+    days = (today - anchor).days
+    year_unit = "an" if years == 1 else "ans"
+    day_unit = "jour" if days == 1 else "jours"
+    return f"{years} {year_unit}, {months} mois et {days} {day_unit}"
+
 
 
 def profile_details():
@@ -116,7 +157,7 @@ def profile_details():
         today = date.today()
         if birthday > today:
             raise SystemExit("PROFILE_BIRTH_DATE doit être une date passée.")
-        details["uptime"] = f"{uptime(birthday, today)} ans"
+        details["uptime"] = uptime(birthday, today)
     else:
         details["uptime"] = ""
 
@@ -163,7 +204,7 @@ def update_readme_links(contacts):
         path.write_text(updated, encoding="utf-8")
 
 
-def card(theme, profile, repos, history, details, contacts):
+def card(theme, profile, repos, history, details, contacts, private_repos):
     bg, panel, border, fg, muted, accent, warm, red = PALETTES[theme]
     login = profile["login"]
     own = [repo for repo in repos if not repo["fork"]]
@@ -185,17 +226,17 @@ def card(theme, profile, repos, history, details, contacts):
     def formatted_rows(y, fields):
         rows = []
         for label, value in fields:
-            for index, line in enumerate(wrap(value, width=47)):
+            for index, line in enumerate(wrap(value, width=50)):
                 rows.append(text(304, y, label if index == 0 else "", muted, 16))
                 rows.append(text(988, y, line, fg, 16, anchor="end"))
                 y += 26
         return "".join(rows), y
 
-    def row(y, label, value):
+    def row(y, label, value, value_color=fg):
         value = str(value)
         if len(value) > 42:
             value = value[:41] + "…"
-        return text(304, y, label, muted) + text(988, y, value, fg, anchor="end")
+        return text(304, y, label, muted) + text(988, y, value, value_color, anchor="end")
 
     def section(y, title):
         return (
@@ -203,87 +244,92 @@ def card(theme, profile, repos, history, details, contacts):
             + text(304, y, title, accent, 15, 700)
         )
 
-    art = []
-    for index, pattern in enumerate(MONOGRAM):
-        characters = "".join(
-            "#%+=:"[(index * 3 + column) % 5] if pixel == "#" else "\u00a0"
-            for column, pixel in enumerate(pattern)
-        )
-        art.append(text(56, 149 + index * 24, characters, accent, 16, 700))
+    art = [
+        text(36, 106 + index * 12.8, line.replace(" ", "\u00a0"), accent, 13, 600)
+        for index, line in enumerate(PORTRAIT)
+    ]
 
     details_rows, details_end = formatted_rows(
-        96,
+        126,
         (
-            ("IDE", details["ide"]),
             ("Uptime", details["uptime"]),
             ("Langages.Code", top_languages),
             ("Langages.Réels", details["languages"]),
             ("Hobbies.Sport", details["sport"]),
             ("Hobbies.Culture", details["culture"]),
-            ("Compte créé le", profile["created_at"][:10]),
         ),
     )
-    shift = details_end - 148
+    tool_rows, details_end = formatted_rows(
+        details_end + 26,
+        (
+            ("OS", "Windows 11"),
+            ("IDE", details["ide"]),
+            ("Tools", "Docker · Git · GitHub Actions · uv · Poetry"),
+            ("Data & OCR", "pandas · Jupyter · EasyOCR"),
+            ("Machine Learning", "ML supervisé · Clustering · NLP · Computer Vision"),
+            ("Testing & Writing", "pytest · Ruff"),
+            ("Media", "FFmpeg · FFprobe"),
+        ),
+    )
+    created_at = date.fromisoformat(profile["created_at"][:10]).strftime("%d/%m/%Y")
+    account_row, details_end = formatted_rows(details_end + 26, (("Compte créé le", created_at),))
+    stats_y = details_end + 28
+    public_repos = len(repos)
     stars = sum(repo["stargazers_count"] for repo in repos)
     forks = sum(repo["forks_count"] for repo in repos)
+    total_repos = number(public_repos + private_repos)
+    repo_split = f"{total_repos} total · {number(public_repos)} public · {number(private_repos)} private"
+    net_lines = f"{added - removed:+,}".replace(",", " ")
     metrics = (
-        row(350 + shift, "Dépôts publics / étoiles reçues", f"{number(len(repos))} / {number(stars)}")
-        + row(379 + shift, "Forks reçus / abonnés / abonnements",
-              f"{number(forks)} / {number(profile['followers'])} / {number(profile['following'])}")
-        + row(408 + shift, "Dépôts avec des commits / commits",
-              f"{number(active)} / {number(commits)}" if repo_count else "Indisponible")
+        row(stats_y + 38, "Repositories", repo_split)
+        + row(stats_y + 66, "Stars / forks received", f"{number(stars)} / {number(forks)}")
+        + row(stats_y + 94, "Followers / following",
+              f"{number(profile['followers'])} / {number(profile['following'])}")
+        + row(stats_y + 122, "Repositories with commits / commits",
+              f"{number(active)} / {number(commits)}" if repo_count else "Unavailable")
+        + row(stats_y + 150, "Lines of Code on GitHub (net)", net_lines if repo_count else "Unavailable")
+        + row(stats_y + 178, "Lines added across commits", f"+{number(added)}" if repo_count else "Unavailable", accent)
+        + row(stats_y + 206, "Lines deleted across commits", f"−{number(removed)}" if repo_count else "Unavailable", red)
     )
-    if repo_count:
-        metrics += (
-            text(304, 437 + shift, "Lignes modifiées", muted)
-            + text(708, 437 + shift, f"{added-removed:+,}".replace(",", " "), fg, anchor="end")
-            + text(848, 437 + shift, f"+{number(added)}", accent, anchor="end")
-            + text(988, 437 + shift, f"−{number(removed)}", red, anchor="end")
-        )
-    else:
-        metrics += row(437 + shift, "Lignes modifiées", "Indisponible")
-    scope = f"Historique GitHub · branches par défaut de {repo_count}/{len(own)} dépôts publics hors forks"
-    projects = sorted(
-        (repo for repo in own if repo["name"].lower() != login.lower()),
-        key=lambda repo: (repo["name"] == PROJECT, repo["stargazers_count"], repo["pushed_at"] or ""),
-        reverse=True,
-    )[:3]
-    projects_display = [
-        row(213 + shift + index * 24, repo["name"][:42], repo["language"] or "")
-        for index, repo in enumerate(projects)
+    scope = f"Commits and lines · default branches of {repo_count}/{len(own)} public non-fork repos"
+    contact_rows = [
+        f'<line x1="48" y1="490" x2="254" y2="490" stroke="{border}"/>',
+        text(48, 515, "CONTACT", accent, 15, 700),
     ]
+    contact_y = 545
+    for label, value, href in contacts:
+        contact_rows.append(text(48, contact_y, label, muted, 13))
+        display = urlsplit(href).path.rstrip("/").rsplit("/", 1)[-1] if label == "LinkedIn" else value
+        for line in wrap(display, width=26, break_on_hyphens=False):
+            contact_y += 19
+            contact_rows.append(text(48, contact_y, line, fg, 13))
+        contact_y += 30
 
-    contact_rows, contact_end = formatted_rows(
-        548 + shift,
-        [("GitHub", f"github.com/{login}")] + [(label, value) for label, value, _ in contacts],
-    )
-    height = contact_end + 4
+    height = max(stats_y + 276, contact_y + 72)
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="{height}" viewBox="0 0 1024 {height}" '
         'role="img" aria-labelledby="title description">',
         f'<title id="title">Profil GitHub de {escape(login)}</title>',
-        f'<desc id="description">{len(repos)} dépôts publics, {stars} étoiles reçues, '
+        f'<desc id="description">Portrait ASCII. {len(repos)} dépôts publics, {stars} étoiles reçues, '
         f'{profile["followers"]} abonnés. {escape(scope)}.</desc>',
         f'<rect x="1" y="1" width="1022" height="{height - 2}" rx="20" fill="{bg}" stroke="{border}"/>',
         f'<rect x="24" y="24" width="254" height="{height - 48}" rx="14" fill="{panel}" stroke="{border}"/>',
         '<g font-family="Consolas, Menlo, monospace" xml:space="preserve">',
-        text(48, 61, "$ whoami", accent, 17, 700),
-        f'<line x1="48" y1="79" x2="254" y2="79" stroke="{border}"/>',
         *art,
-        text(48, 350, "PIERRICK", fg, 24, 700),
-        text(48, 380, "BERTHE", fg, 24, 700),
-        text(48, 423, f"@{login}", muted, 15),
+        text(48, 390, "PIERRICK", fg, 24, 700),
+        text(48, 420, "BERTHE", fg, 24, 700),
+        text(48, 463, f"@{login}", muted, 15),
+        *contact_rows,
         f'<line x1="48" y1="{height - 75}" x2="254" y2="{height - 75}" stroke="{border}"/>',
         text(48, height - 46, f"GitHub depuis {profile['created_at'][:4]}", muted, 14),
         text(304, 59, f"{login}@github", fg, 25, 700),
+        text(304, 88, "Data Scientist", accent, 18, 700),
         details_rows,
-        section(178 + shift, "PROJETS PUBLICS"),
-        *projects_display,
-        section(304 + shift, "STATISTIQUES GITHUB"),
+        tool_rows,
+        account_row,
+        section(stats_y, "GITHUB STATS"),
         metrics,
-        text(304, 469 + shift, scope, muted, 13),
-        section(522 + shift, "CONTACT"),
-        contact_rows,
+        text(304, stats_y + 237, scope, muted, 13),
         "</g>",
         "</svg>",
     ]
@@ -295,11 +341,12 @@ def main():
     user_path = f"users/{quote(LOGIN, safe='')}"
     _, profile = api(user_path)
     repos = public_repos(user_path)
+    private_repos = private_repo_count(profile["login"])
     own = [repo for repo in repos if not repo["fork"]]
     with ThreadPoolExecutor(max_workers=4) as pool:
         history = list(pool.map(lambda repo: activity(repo, profile["id"]), own))
     for theme in PALETTES:
-        (OUT / f"stats-{theme}.svg").write_text(card(theme, profile, repos, history, details, contacts), encoding="utf-8")
+        (OUT / f"stats-{theme}.svg").write_text(card(theme, profile, repos, history, details, contacts, private_repos), encoding="utf-8")
     update_readme_links(contacts)
     print(f"Images générées. Historique disponible pour {sum(row is not None for row in history)}/{len(own)} dépôts.")
 
