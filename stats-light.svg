@@ -1,12 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="520" height="160"
-    viewBox="0 0 520 160" role="img" aria-labelledby="title">
-    <title id="title">pierrickBERTHE — 10 dépôts publics,
-        0 étoiles reçues, 1 abonnés</title>
-    <rect width="520" height="160" rx="14" fill="#f6f8fa"/>
-    <g font-family="monospace" font-size="16" fill="#1f2328">
-        <text x="24" y="34" fill="#116329">$ github-stats pierrickBERTHE</text>
-        <text x="24" y="70">Dépôts publics   10</text>
-        <text x="24" y="100">Étoiles reçues   0</text>
-        <text x="24" y="130">Abonnés          1</text>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="578" viewBox="0 0 1024 578" role="img" aria-labelledby="title description">
+<title id="title">Profil GitHub de pierrickBERTHE</title>
+<desc id="description">10 dépôts publics, 0 étoiles reçues, 1 abonnés. Historique GitHub · branches par défaut de 10/10 dépôts publics hors forks.</desc>
+<rect x="1" y="1" width="1022" height="576" rx="20" fill="#f8fafc" stroke="#9eb0c0"/>
+<rect x="24" y="24" width="254" height="530" rx="14" fill="#e7eef5" stroke="#9eb0c0"/>
+<g font-family="Consolas, Menlo, monospace" xml:space="preserve">
+<text x="48" y="61" fill="#006e61" font-size="17" font-weight="700" text-anchor="start">$ whoami</text>
+<line x1="48" y1="79" x2="254" y2="79" stroke="#9eb0c0"/>
+<text x="56" y="149" fill="#006e61" font-size="16" font-weight="700" text-anchor="start">#%+=:#%     +=:#%+= </text>
+<text x="56" y="173" fill="#006e61" font-size="16" font-weight="700" text-anchor="start">=:    :#    #%    %+</text>
+<text x="56" y="197" fill="#006e61" font-size="16" font-weight="700" text-anchor="start">%+    +=    =:    :#</text>
+<text x="56" y="221" fill="#006e61" font-size="16" font-weight="700" text-anchor="start">:#%+=:#     %+=:#%+ </text>
+<text x="56" y="245" fill="#006e61" font-size="16" font-weight="700" text-anchor="start">+=          :#    #%</text>
+<text x="56" y="269" fill="#006e61" font-size="16" font-weight="700" text-anchor="start">#%          +=    =:</text>
+<text x="56" y="293" fill="#006e61" font-size="16" font-weight="700" text-anchor="start">=:          #%+=:#% </text>
+<text x="48" y="350" fill="#132438" font-size="24" font-weight="700" text-anchor="start">PIERRICK</text>
+<text x="48" y="380" fill="#132438" font-size="24" font-weight="700" text-anchor="start">BERTHE</text>
+<text x="48" y="423" fill="#465d70" font-size="15" font-weight="400" text-anchor="start">@pierrickBERTHE</text>
+<line x1="48" y1="503" x2="254" y2="503" stroke="#9eb0c0"/>
+<text x="48" y="532" fill="#465d70" font-size="14" font-weight="400" text-anchor="start">GitHub depuis 2022</text>
+<text x="304" y="59" fill="#132438" font-size="25" font-weight="700" text-anchor="start">pierrickBERTHE@github</text>
+<text x="304" y="96" fill="#465d70" font-size="17" font-weight="400" text-anchor="start">Compte créé le</text><text x="988" y="96" fill="#132438" font-size="17" font-weight="400" text-anchor="end">2022-07-13</text>
+<text x="304" y="125" fill="#465d70" font-size="17" font-weight="400" text-anchor="start">Langages des dépôts</text><text x="988" y="125" fill="#132438" font-size="17" font-weight="400" text-anchor="end">Jupyter Notebook · Python · HTML</text>
+<line x1="304" y1="157" x2="988" y2="157" stroke="#9eb0c0"/><text x="304" y="178" fill="#006e61" font-size="15" font-weight="700" text-anchor="start">PROJETS PUBLICS</text>
+<text x="304" y="213" fill="#465d70" font-size="17" font-weight="400" text-anchor="start">toolbox_pb</text><text x="988" y="213" fill="#132438" font-size="17" font-weight="400" text-anchor="end">Python</text>
+<text x="304" y="237" fill="#465d70" font-size="17" font-weight="400" text-anchor="start">Rpur</text><text x="988" y="237" fill="#132438" font-size="17" font-weight="400" text-anchor="end">Jupyter Notebook</text>
+<text x="304" y="261" fill="#465d70" font-size="17" font-weight="400" text-anchor="start">PB7_Scoring_client_de_banque</text><text x="988" y="261" fill="#132438" font-size="17" font-weight="400" text-anchor="end">HTML</text>
+<line x1="304" y1="283" x2="988" y2="283" stroke="#9eb0c0"/><text x="304" y="304" fill="#006e61" font-size="15" font-weight="700" text-anchor="start">STATISTIQUES GITHUB</text>
+<text x="304" y="350" fill="#465d70" font-size="17" font-weight="400" text-anchor="start">Dépôts publics / étoiles reçues</text><text x="988" y="350" fill="#132438" font-size="17" font-weight="400" text-anchor="end">10 / 0</text><text x="304" y="379" fill="#465d70" font-size="17" font-weight="400" text-anchor="start">Forks reçus / abonnés / abonnements</text><text x="988" y="379" fill="#132438" font-size="17" font-weight="400" text-anchor="end">0 / 1 / 1</text><text x="304" y="408" fill="#465d70" font-size="17" font-weight="400" text-anchor="start">Dépôts avec des commits / commits</text><text x="988" y="408" fill="#132438" font-size="17" font-weight="400" text-anchor="end">10 / 483</text><text x="304" y="437" fill="#465d70" font-size="17" font-weight="400" text-anchor="start">Lignes modifiées</text><text x="708" y="437" fill="#132438" font-size="17" font-weight="400" text-anchor="end">+223 014</text><text x="848" y="437" fill="#006e61" font-size="17" font-weight="400" text-anchor="end">+504 309</text><text x="988" y="437" fill="#a32737" font-size="17" font-weight="400" text-anchor="end">−281 295</text>
+<text x="304" y="469" fill="#465d70" font-size="13" font-weight="400" text-anchor="start">Historique GitHub · branches par défaut de 10/10 dépôts publics hors forks</text>
+<line x1="304" y1="501" x2="988" y2="501" stroke="#9eb0c0"/><text x="304" y="522" fill="#006e61" font-size="15" font-weight="700" text-anchor="start">CONTACT</text>
+<text x="304" y="548" fill="#132438" font-size="16" font-weight="400" text-anchor="start">github.com/pierrickBERTHE</text>
+</g>
 </svg>
