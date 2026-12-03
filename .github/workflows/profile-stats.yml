@@ -21,11 +21,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PROFILE_LOGIN: ${{ github.repository_owner }}
+          PROFILE_VSCODE_VERSION: ${{ vars.PROFILE_VSCODE_VERSION }}
+          PROFILE_BIRTH_DATE: ${{ secrets.PROFILE_BIRTH_DATE }}
+          PROFILE_LANGUAGES: ${{ vars.PROFILE_LANGUAGES }}
+          PROFILE_SPORT: ${{ vars.PROFILE_SPORT }}
+          PROFILE_CULTURE: ${{ vars.PROFILE_CULTURE }}
+          PROFILE_LINKEDIN: ${{ vars.PROFILE_LINKEDIN }}
+          PROFILE_EMAIL: ${{ vars.PROFILE_EMAIL }}
+          TZ: Europe/Paris
         run: python3 generate_stats.py
 
       - name: Enregistrer les changements
         run: |
-          git add stats-dark.svg stats-light.svg
+          git add stats-dark.svg stats-light.svg README.md
           if git diff --cached --quiet; then
             exit 0
           fi
